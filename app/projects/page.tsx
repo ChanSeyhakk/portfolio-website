@@ -1,62 +1,78 @@
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-import ProjectCard from '../components/ProjectCard';
+'use client';
 
-const projects = [
-  {
-    title: 'Portfolio Website',
-    description: 'A modern, responsive portfolio website built with Next.js and Tailwind CSS. Features dark mode, smooth animations, and showcases projects and skills.',
-    tags: ['Next.js', 'React', 'Tailwind CSS', 'TypeScript'],
-    link: 'https://example.com/portfolio',
-    github: 'https://github.com/ChanSeyhakk/portfolio',
-  },
-  {
-    title: 'Todo Task Manager',
-    description: 'A full-stack task management application with real-time updates. Users can create, edit, delete, and organize tasks with categories and due dates.',
-    tags: ['React', 'Node.js', 'MongoDB', 'Express'],
-    link: 'https://example.com/todo-app',
-    github: 'https://github.com/ChanSeyhakk/todo-app',
-  },
-  {
-    title: 'Weather Application',
-    description: 'A weather app that displays real-time weather data using OpenWeather API. Features location search, forecasts, and beautiful weather visualizations.',
-    tags: ['React', 'API Integration', 'Tailwind CSS', 'JavaScript'],
-    link: 'https://example.com/weather-app',
-    github: 'https://github.com/ChanSeyhakk/weather-app',
-  },
-  {
-    title: 'E-Commerce Store',
-    description: 'A simple e-commerce platform with product listings, shopping cart, and checkout functionality. Built with React and integrated with payment systems.',
-    tags: ['React', 'Node.js', 'PostgreSQL', 'Stripe'],
-    link: 'https://example.com/ecommerce',
-    github: 'https://github.com/ChanSeyhakk/ecommerce-store',
-  },
-  {
-    title: 'Blog Platform',
-    description: 'A content management system for blogging. Features markdown support, comments, search functionality, and a clean reading interface.',
-    tags: ['Next.js', 'Markdown', 'MongoDB', 'Authentication'],
-    link: 'https://example.com/blog',
-    github: 'https://github.com/ChanSeyhakk/blog-platform',
-  },
-];
+import { useEffect, useState } from 'react';
+import ProjectCard from '../components/ProjectCard';
+import Layout from '../components/Layout';
+import { projects as fallbackProjects } from '@/lib/projects';
+import { getGitHubRepos } from '@/lib/github';
+import type { ProcessedRepo } from '@/lib/github';
 
 export default function Projects() {
-  return (
-    <>
-      <Header />
-      <main className="flex-1 max-w-4xl mx-auto w-full px-6 py-16">
-        <section>
-          <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4">
-            My Projects
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-12">
-            A collection of projects I&apos;ve worked on. Each one represents my passion for creating quality software and solving real-world problems.
-          </p>
+  const [repos, setRepos] = useState<ProcessedRepo[]>(fallbackProjects);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
+  useEffect(() => {
+    async function fetchProjects() {
+      try {
+        // Fetch GitHub repos
+        const githubRepos = await getGitHubRepos('ChanSeyhakk');
+
+        // Use GitHub repos if available, otherwise use fallback
+        if (githubRepos.length > 0) {
+          setRepos(githubRepos);
+        } else {
+          // Use fallback projects if GitHub API fails
+          setRepos(fallbackProjects);
+        }
+      } catch (err) {
+        console.error('Error fetching projects:', err);
+        // Use fallback projects on error
+        setRepos(fallbackProjects);
+        setError('Unable to load live projects from GitHub. Showing cached projects.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProjects();
+  }, []);
+
+  return (
+    <Layout>
+      <section>
+        <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4">
+          My Projects
+        </h1>
+        <p className="text-xl text-gray-600 dark:text-gray-300 mb-12">
+          A collection of projects I&apos;ve worked on. Each one represents my passion for creating quality software and solving real-world problems.
+        </p>
+
+        {error && (
+          <div className="mb-6 p-4 bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-100 rounded-lg">
+            {error}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="flex justify-center items-center py-12">
+            <div className="text-gray-600 dark:text-gray-400">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+              <p className="mt-4">Loading projects...</p>
+            </div>
+          </div>
+        ) : repos.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-gray-600 dark:text-gray-400 text-lg">
+              No projects found. Check back soon!
+            </p>
+          </div>
+        ) : (
           <div className="grid md:grid-cols-2 gap-6">
-            {projects.map((project) => (
+            {repos.map((project) => (
               <ProjectCard
-                key={project.title}
+                key={project.id}
+                id={project.id}
                 title={project.title}
                 description={project.description}
                 tags={project.tags}
@@ -65,9 +81,8 @@ export default function Projects() {
               />
             ))}
           </div>
-        </section>
-      </main>
-      <Footer />
-    </>
+        )}
+      </section>
+    </Layout>
   );
 }

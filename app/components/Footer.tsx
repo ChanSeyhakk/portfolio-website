@@ -27,6 +27,11 @@ export default function Footer() {
                   Projects
                 </Link>
               </li>
+              <li>
+                <Link href="/contact" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition">
+                  Contact
+                </Link>
+              </li>
             </ul>
           </div>
 

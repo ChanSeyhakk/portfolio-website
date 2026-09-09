@@ -1,12 +1,5 @@
 import Link from 'next/link';
-
-interface ProjectCardProps {
-  title: string;
-  description: string;
-  tags: string[];
-  link?: string;
-  github?: string;
-}
+import type { Project } from '@/types';
 
 export default function ProjectCard({
   title,
@@ -14,7 +7,7 @@ export default function ProjectCard({
   tags,
   link,
   github,
-}: ProjectCardProps) {
+}: Project) {
   return (
     <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg p-6 hover:shadow-lg dark:hover:shadow-gray-900 transition">
       <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
